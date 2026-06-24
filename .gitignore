@@ -1,0 +1,5 @@
+node_modules
+.env
+qdrant-data
+dist
+src/public/uploads
