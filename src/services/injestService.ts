@@ -1,5 +1,7 @@
 import { PDFLoader } from '@langchain/community/document_loaders/fs/pdf';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
+import { CheerioWebBaseLoader } from '@langchain/community/document_loaders/web/cheerio';
+import { PuppeteerWebBaseLoader } from '@langchain/community/document_loaders/web/puppeteer';
 import { qdrant } from '../config/qdrant/qdrant';
 import { embeddings } from '../config/llm/embeddings';
 import config from '../config/config';
@@ -30,6 +32,7 @@ export class IngestService {
       id: crypto.randomUUID(),
       vector: vectors[index],
       payload: {
+        sourceType: 'pdf',
         text: chunk.pageContent,
         source: fileName,
         page: chunk.metadata.page,
@@ -44,6 +47,7 @@ export class IngestService {
 
     return {
       totalChunks: chunks.length,
+      source: fileName,
     };
   }
 
@@ -74,8 +78,9 @@ export class IngestService {
       id: uuidv4(),
       vector: vectors[index],
       payload: {
+        sourceType: 'pdf',
         text: chunk,
-        chunkIndex: index,
+        chunkId: index,
         source: fileName,
       },
     }));
@@ -87,6 +92,49 @@ export class IngestService {
 
     return {
       chunks: chunks.length,
+    };
+  }
+
+  static async ingestWebsite(url: string) {
+    // const loader = new CheerioWebBaseLoader(url);
+    const loader = new PuppeteerWebBaseLoader(url, {
+      launchOptions: {
+        headless: true,
+        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      },
+    });
+
+    const docs = await loader.load();
+
+    const splitter = new RecursiveCharacterTextSplitter({
+      chunkSize: 1000,
+      chunkOverlap: 200,
+    });
+
+    const chunks = await splitter.splitDocuments(docs);
+
+    const vectors = await embeddings.embedDocuments(chunks.map((chunk) => chunk.pageContent));
+
+    const points = chunks.map((chunk, index) => ({
+      id: uuidv4(),
+      vector: vectors[index],
+      payload: {
+        sourceType: 'website',
+        source: url,
+        title: chunk.metadata?.title ?? '',
+        text: chunk.pageContent,
+        chunkId: index,
+      },
+    }));
+
+    await qdrant.upsert(config.QDRANT_COLLECTION_NAME, {
+      wait: true,
+      points,
+    });
+
+    return {
+      totalChunks: chunks.length,
+      source: url,
     };
   }
 }

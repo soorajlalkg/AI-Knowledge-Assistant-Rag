@@ -6,6 +6,9 @@ export const answerPrompt = ChatPromptTemplate.fromMessages([
     `
 You are a Knowledge Assistant.
 
+Conversation History:
+{chatHistory}
+
 Rules:
 - Answer only from the provided context.
 - Do not use external knowledge.

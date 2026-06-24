@@ -1,72 +1,147 @@
 # RAG Knowledge Assistant
 
-A Retrieval-Augmented Generation (RAG) based Knowledge Assistant built with Node.js, TypeScript, OpenAI, LangChain, and Qdrant.
+A Retrieval-Augmented Generation (RAG) based Knowledge Assistant built with Node.js, TypeScript, Express.js, LangChain, OpenAI, Qdrant, and MongoDB.
 
-## Architecture
+The application allows users to upload PDFs, ingest website content, ask questions using RAG, and maintain conversational chat sessions with persistent chat history.
 
-### Document Ingestion Flow
+---
+
+# Architecture
+
+## Knowledge Ingestion Flow
 
 ```text
-Upload PDF
-    ↓
-PDFLoader
-    ↓
+PDF / Website URL
+        ↓
+Loader (PDFLoader / Website Loader)
+        ↓
 Text Splitter
-    ↓
+        ↓
 OpenAI Embeddings
-    ↓
+        ↓
 Qdrant Vector Database
 ```
 
-### Question Answering Flow
+## Conversational RAG Flow
 
 ```text
 User Question
+      ↓
+Load Chat History
       ↓
 Generate Query Embedding
       ↓
 Search Qdrant
       ↓
-Get Relevant Chunks
+Retrieve Relevant Chunks
       ↓
-Send Context + Question to LLM
+Build Context
       ↓
-Answer
+Prompt Template
+      ↓
+OpenAI LLM
+      ↓
+Structured Response
+      ↓
+Store Chat History
 ```
 
 ---
 
-## API Endpoints
+# Features
 
-### Base URL
+## Knowledge Ingestion
+
+- PDF Upload
+- PDF Parsing using PDFLoader
+- Website Ingestion
+- Recursive Character Text Splitting
+- Metadata Enrichment
+- OpenAI Embeddings
+- Qdrant Vector Storage
+
+## Retrieval-Augmented Generation (RAG)
+
+- Semantic Search
+- Top-K Retrieval
+- Context Construction
+- Prompt Templates
+- Structured Responses
+- Confidence Scoring
+
+## Conversational AI
+
+- MongoDB Chat Sessions
+- Chat History Persistence
+- Session-Based Conversations
+- Follow-Up Question Support
+- Context-Aware Responses
+
+---
+
+# Tech Stack
+
+## Backend
+
+- Node.js
+- TypeScript
+- Express.js
+
+## AI & RAG
+
+- OpenAI
+- LangChain
+- Qdrant
+
+## Databases
+
+- MongoDB (Chat Sessions & Chat History)
+- Qdrant (Vector Storage)
+
+## File Processing
+
+- Multer
+- PDFLoader
+- RecursiveCharacterTextSplitter
+- Website Loaders
+
+---
+
+# API Endpoints
+
+## Base URL
 
 ```text
-http://localhost:3000/api/
+http://localhost:3000/api
 ```
 
-### Upload Document
+---
 
-Upload a PDF and automatically generate embeddings stored in Qdrant.
+# Upload APIs
 
-**Endpoint**
+## Upload PDF
+
+Uploads a PDF and automatically generates embeddings stored in Qdrant.
+
+### Endpoint
 
 ```http
 POST /upload
 ```
 
-**Content-Type**
+### Content Type
 
 ```text
 multipart/form-data
 ```
 
-**Request**
+### Request
 
-| Field | Type     | Required |
-| ----- | -------- | -------- |
-| file  | PDF File | Yes      |
+| Field | Type | Required |
+|---------|---------|---------|
+| file | PDF File | Yes |
 
-**Response**
+### Response
 
 ```json
 {
@@ -80,70 +155,19 @@ multipart/form-data
 }
 ```
 
-### Ask Question
-
-Ask questions against uploaded documents using RAG.
-
-**Endpoint**
-
-```http
-POST /chat
-```
-
-**Request**
-
-```json
-{
-  "question": "Where Not to Use Node.js?"
-}
-```
-
-**Response**
-
-```json
-"success": true,
-  "data": {
-    "answer": "It is not advisable to use Node.js for CPU intensive applications",
-    "confidence": "LOW",
-    "sources": []
-  }
-```
-
 ---
 
-### Future Endpoints
+## Ingest Website
 
-#### Stream Response
+Extract website content and store embeddings in Qdrant.
 
-```http
-POST /chat/stream
-```
-
-Provides token-by-token streaming responses.
-
-Status: 🚧 Planned
-
----
-
-#### Chat History
-
-```http
-GET /chat/history/:sessionId
-```
-
-Retrieve previous conversations.
-
-Status: 🚧 Planned
-
----
-
-#### Ingest Website
+### Endpoint
 
 ```http
 POST /upload/website
 ```
 
-Request:
+### Request
 
 ```json
 {
@@ -151,198 +175,343 @@ Request:
 }
 ```
 
-Extract website content, generate embeddings, and store in Qdrant.
-
-Status: 🚧 Planned
-
----
-
-#### List Uploaded Documents
-
-```http
-GET /upload/documents
-```
-
-Retrieve indexed documents.
-
-Status: 🚧 Planned
-
----
-
-#### Delete Document
-
-```http
-DELETE /upload/:documentId
-```
-
-Remove document embeddings from Qdrant.
-
-Status: 🚧 Planned
-
----
-
-## API Structure
-
-```text
-/api
-├── /upload
-│   ├── POST /
-│   ├── GET /documents             (planned)
-│   ├── POST /website              (planned)
-│   └── DELETE /:documentId        (planned)
-│
-└── /chat
-    ├── POST /ask
-    ├── POST /stream               (planned)
-    └── GET /history/:sessionId    (planned)
-```
-
----
-
-## Current Features (Completed)
-
-### Phase 1 - Document Ingestion ✅
-
-- PDF upload using Multer
-- File storage in local filesystem
-- PDF text extraction using PDFLoader
-- Document chunking using RecursiveCharacterTextSplitter
-- Metadata enrichment
-- OpenAI Embedding generation
-- Vector storage in Qdrant
-- Collection management
-
-### Phase 2 - RAG Search & Retrieval ✅
-
-- Query embedding generation
-- Semantic search in Qdrant
-- Top-K document retrieval
-- Context construction
-- LLM-based answer generation
-- Retrieval pipeline implementation
-
-### Current Tech Stack
-
-- Node.js
-- TypeScript
-- Express.js
-- LangChain
-- OpenAI
-- Qdrant
-- Multer
-
----
-
-## Upcoming Features
-
-### Phase 3 - Conversational Experience 🚧
-
-- Streaming AI responses
-- Typing indicator support
-- Chat session management
-- Follow-up question support
-- Conversation context handling
-
-### Phase 4 - Source Attribution 🚧
-
-- Source citations in responses
-- Page number references
-- Confidence scores
-- Retrieved chunk visibility
-- Reference highlighting
-
-Example:
+### Response
 
 ```json
 {
-  "answer": "Employees are entitled to 12 casual leaves per year.",
-  "sources": [
+  "success": true,
+  "data": {
+    "url": "https://example.com",
+    "totalChunks": 24
+  }
+}
+```
+
+---
+
+# Chat APIs
+
+## Ask Question
+
+Ask questions against uploaded PDFs and websites.
+
+### Endpoint
+
+```http
+POST /chat
+```
+
+### Request
+
+```json
+{
+  "sessionId": "685a0d87f2a3c6d1a2345678",
+  "question": "Where should Node.js not be used?"
+}
+```
+
+### Response
+
+```json
+{
+  "success": true,
+  "data": {
+    "answer": "Node.js is generally not recommended for CPU intensive workloads.",
+    "confidence": "HIGH",
+    "sources": []
+  }
+}
+```
+
+---
+
+## Create Chat Session
+
+### Endpoint
+
+```http
+POST /chat/session
+```
+
+### Response
+
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "685a0d87f2a3c6d1a2345678",
+    "title": "New Chat"
+  }
+}
+```
+
+---
+
+## Get All Sessions
+
+### Endpoint
+
+```http
+GET /chat/sessions
+```
+
+### Response
+
+```json
+{
+  "success": true,
+  "data": []
+}
+```
+
+---
+
+## Get Session Messages
+
+### Endpoint
+
+```http
+GET /chat/session/:sessionId
+```
+
+### Response
+
+```json
+{
+  "success": true,
+  "data": [
     {
-      "file": "employee-handbook.pdf",
-      "page": 8
+      "role": "user",
+      "content": "What is RAG?"
+    },
+    {
+      "role": "assistant",
+      "content": "RAG stands for Retrieval-Augmented Generation."
     }
   ]
 }
 ```
 
-### Phase 5 - Website Knowledge Base 🚧
+---
 
-- Website URL ingestion
-- Web page crawling
-- HTML content extraction
-- Sitemap processing
-- Automatic embedding generation
-- Unified search across PDFs and websites
-
-Architecture:
+# API Structure
 
 ```text
-Website URL
-     ↓
-Web Loader
-     ↓
-HTML Extraction
-     ↓
-Chunking
-     ↓
-Embeddings
-     ↓
-Qdrant
+/api
+│
+├── /upload
+│   ├── POST /
+│   ├── POST /website
+│   ├── GET /documents              (planned)
+│   └── DELETE /:documentId         (planned)
+│
+└── /chat
+    ├── POST /
+    ├── POST /session
+    ├── GET /sessions
+    ├── GET /session/:sessionId
+    └── POST /stream                (planned)
 ```
-
-### Phase 6 - Persistent Chat History 🚧
-
-- PostgreSQL integration
-- User conversations
-- Session tracking
-- Chat history retrieval
-- Conversation analytics
-
-Database Tables:
-
-- users
-- chat_sessions
-- chat_messages
-- uploaded_documents
-
-### Phase 7 - Advanced RAG 🚧
-
-- Hybrid Search (Keyword + Vector)
-- Metadata filtering
-- Multi-document retrieval
-- Re-ranking
-- Context compression
-- Multi-tenant knowledge bases
-
-## Future Enhancements
-
-- OCR support for scanned PDFs
-- DOCX ingestion
-- Excel ingestion
-- Audio transcription
-- Image understanding
-- Multi-language support
-- Agentic workflows
-- Knowledge graph integration
 
 ---
 
-## Project Status
+# Database Architecture
 
-| Phase                   | Status       |
-| ----------------------- | ------------ |
-| PDF Upload              | ✅ Completed |
-| PDF Chunking            | ✅ Completed |
-| Embedding Generation    | ✅ Completed |
-| Qdrant Integration      | ✅ Completed |
-| Semantic Search         | ✅ Completed |
-| RAG Question Answering  | ✅ Completed |
-| Streaming Responses     | 🚧 Planned   |
-| Source Citations        | 🚧 Planned   |
-| Website Ingestion       | 🚧 Planned   |
-| PostgreSQL Chat History | 🚧 Planned   |
-| Authentication          | 🚧 Planned   |
+## MongoDB
 
+### chat_sessions
+
+```json
+{
+  "_id": "ObjectId",
+  "title": "RAG Basics",
+  "createdAt": "2026-06-24T10:00:00Z",
+  "updatedAt": "2026-06-24T10:00:00Z"
+}
 ```
 
+### chat_messages
+
+```json
+{
+  "_id": "ObjectId",
+  "sessionId": "ObjectId",
+  "role": "user",
+  "content": "What is RAG?",
+  "createdAt": "2026-06-24T10:00:00Z"
+}
+```
+
+---
+
+## Qdrant
+
+### Stored Payload
+
+```json
+{
+  "text": "RAG combines retrieval and generation...",
+  "source": "rag-guide.pdf",
+  "sourceType": "pdf",
+  "page": 5,
+  "chunkId": 10
+}
+```
+
+### Website Payload
+
+```json
+{
+  "text": "LangChain provides tools for building LLM applications...",
+  "source": "https://example.com",
+  "sourceType": "website",
+  "chunkId": 4
+}
+```
+
+---
+
+# Current Features (Completed)
+
+## Phase 1 - Knowledge Ingestion ✅
+
+- PDF Upload using Multer
+- PDF Parsing using PDFLoader
+- Website Ingestion
+- Text Chunking
+- Metadata Enrichment
+- OpenAI Embeddings
+- Qdrant Storage
+
+---
+
+## Phase 2 - RAG Retrieval & QA ✅
+
+- Query Embeddings
+- Semantic Search
+- Top-K Retrieval
+- Context Construction
+- Prompt Templates
+- Structured Responses
+- Confidence Scoring
+
+---
+
+## Phase 3 - Conversational RAG ✅
+
+- MongoDB Integration
+- Chat Sessions
+- Chat History
+- Session-Based Conversations
+- Follow-Up Questions
+- Context-Aware Conversations
+
+---
+
+# Upcoming Features
+
+## Phase 4 - Streaming Responses 🚧
+
+- Server-Sent Events (SSE)
+- Token-by-Token Streaming
+- Real-Time Responses
+
+---
+
+## Phase 5 - Advanced RAG 🚧
+
+- Query Rewriting
+- History-Aware Retrieval
+- Hybrid Search
+- Metadata Filtering
+- Re-Ranking
+- Context Compression
+
+---
+
+## Phase 6 - Knowledge Base Management 🚧
+
+- Multiple Knowledge Bases
+- Knowledge Base Selection
+- Document Management
+- Document Deletion
+
+---
+
+## Phase 7 - Authentication 🚧
+
+- JWT Authentication
+- User-Specific Sessions
+- User Knowledge Bases
+
+---
+
+# Future Enhancements
+
+- OCR for Scanned PDFs
+- DOCX Ingestion
+- Excel Ingestion
+- Audio Transcription
+- Image Understanding
+- Multi-Language Support
+- Agentic Workflows
+- Knowledge Graph Integration
+- Multi-Modal RAG
+
+---
+
+# Project Status
+
+| Feature | Status |
+|----------|----------|
+| PDF Upload | ✅ Completed |
+| PDF Chunking | ✅ Completed |
+| OpenAI Embeddings | ✅ Completed |
+| Qdrant Integration | ✅ Completed |
+| Semantic Search | ✅ Completed |
+| RAG Question Answering | ✅ Completed |
+| Structured Responses | ✅ Completed |
+| Website Ingestion | ✅ Completed |
+| Unified Retrieval | ✅ Completed |
+| MongoDB Chat Sessions | ✅ Completed |
+| Chat History | ✅ Completed |
+| Context-Aware Conversations | ✅ Completed |
+| Streaming Responses | 🚧 Planned |
+| Query Rewriting | 🚧 Planned |
+| Hybrid Search | 🚧 Planned |
+| Multiple Knowledge Bases | 🚧 Planned |
+| Authentication | 🚧 Planned |
+
+---
+
+# Local Development
+
+## Install Dependencies
+
+```bash
+npm install
+```
+
+## Start MongoDB
+
+```bash
+docker compose up -d
+```
+
+## Start Qdrant
+
+```bash
+docker run -p 6333:6333 qdrant/qdrant
+```
+
+## Run Application
+
+```bash
+npm run dev
+```
+
+## Swagger Documentation
+
+```text
+http://localhost:3000/api-docs
 ```

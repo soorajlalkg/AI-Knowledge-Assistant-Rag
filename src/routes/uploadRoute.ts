@@ -18,8 +18,6 @@ const router = Router();
  *   post:
  *     summary: Upload pdf
  *     description: Upload pdf to the specified folder.
- *     security:
- *       - bearerAuth: []
  *     tags: [Uploads]
  *     requestBody:
  *       required: true
@@ -43,5 +41,29 @@ router.post(
   upload.single('file'),
   uploadController.handleFileUpload as unknown as RequestHandler,
 );
+
+/**
+ * @swagger
+ * /api/upload/website:
+ *   post:
+ *     summary: Ask question
+ *     tags: [Uploads]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - url
+ *             properties:
+ *               url:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: successful
+ */
+
+router.post('/website', uploadController.ingestWebsite as unknown as RequestHandler);
 
 export default router;
